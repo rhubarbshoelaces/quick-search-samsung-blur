@@ -13,7 +13,7 @@ import android.view.animation.DecelerateInterpolator
  * Kept in a separate file to minimize rebase conflicts with upstream OverlayBehindBlur.kt.
  */
 internal object SamsungBehindBlur {
-    private const val BLUR_ANIM_DURATION_MS = 1000L
+    private const val BLUR_ANIM_DURATION_MS = 500L
     private var blurAnimator: ValueAnimator? = null
     private var currentRadiusPx = 0
 

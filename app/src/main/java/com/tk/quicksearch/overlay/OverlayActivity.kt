@@ -184,9 +184,11 @@ class OverlayActivity : FragmentActivity() {
         if (!isClosingWithBlur && behindBlur.isActive.value) {
             isClosingWithBlur = true
             behindBlur.setRequested(false)
+            val imm = getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+            imm?.hideSoftInputFromWindow(window.decorView.windowToken, 0)
             window.decorView.animate()
                 .alpha(0f)
-                .setDuration(1000L)
+                .setDuration(500L)
                 .withEndAction {
                     super.finish()
                     @Suppress("DEPRECATION")
