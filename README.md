@@ -1,3 +1,14 @@
+> **Samsung Blur Fork (`quick-search-samsung-blur`)**
+>
+> This fork of [teja2495/quick-search](https://github.com/teja2495/quick-search) adds:
+> - **Real-time background blur on Samsung One UI** using the `SemBlurInfo` API (since AOSP `FLAG_BLUR_BEHIND` isn't supported on Samsung devices).
+> - **Smooth un-blur / fade-out animation** when closing the overlay.
+> - **Unlocked Overlay Transparency slider** (0%–100% on supported Samsung devices).
+> - **Side-by-side install** (`com.tk.quicksearch.debug`, app name **QS Blur**), versioned as `<upstream>+SamsungBlur`.
+> - **Automated CI releases** that rebase onto upstream every 6 hours and build signed `standardRelease` APKs for Obtainium / ObtainX.
+
+---
+
 # Quick Search
 
 A fast, private Android search app and launcher. Search **apps, app shortcuts, contacts, files, calendar events, notes, bookmarks, reminders, notification history, device settings, and the web**, and use built-in tools like a **calculator, unit and currency converters, alarms and timers, and Quick Answer**, all from a single search bar. Built with Kotlin and Jetpack Compose using Material 3 design.
