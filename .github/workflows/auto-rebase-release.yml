@@ -1,0 +1,83 @@
+name: Auto Rebase & Build Release
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rebase-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Rebase onto upstream
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/teja2495/quick-search.git
+          git fetch upstream main
+
+          BEHIND_COUNT=$(git rev-list --count HEAD..upstream/main)
+          if [ "$BEHIND_COUNT" -gt 0 ]; then
+            git rebase upstream/main
+            git push --force-with-lease origin main
+          fi
+
+      - name: Check if release already exists
+        id: version_check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION_NAME=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts)
+          VERSION_CODE=$(grep -oP 'versionCode\s*=\s*\K\d+' app/build.gradle.kts)
+          TAG="v${VERSION_NAME}+SamsungBlur-b${VERSION_CODE}"
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
+          echo "version_name=${VERSION_NAME}+SamsungBlur" >> $GITHUB_OUTPUT
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "exists=true" >> $GITHUB_OUTPUT
+          else
+            echo "exists=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Set up JDK 21
+        if: steps.version_check.outputs.exists == 'false'
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Gradle
+        if: steps.version_check.outputs.exists == 'false'
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Decode Keystore
+        if: steps.version_check.outputs.exists == 'false'
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > ${{ runner.temp }}/release.jks
+
+      - name: Build Standard Release APK
+        if: steps.version_check.outputs.exists == 'false'
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew assembleStandardRelease --no-daemon
+
+      - name: Publish GitHub Release
+        if: steps.version_check.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          APK_PATH="app/build/outputs/apk/standard/release/app-standard-release.apk"
+          gh release create "${{ steps.version_check.outputs.tag }}" "$APK_PATH" \
+            --title "Quick Search ${{ steps.version_check.outputs.version_name }}" \
+            --notes "Automated rebase onto upstream with Samsung SemBlurInfo overlay blur and smooth fade-out."
