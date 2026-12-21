@@ -42,7 +42,7 @@ jobs:
           echo "tag=$TAG" >> $GITHUB_OUTPUT
           echo "version_name=${VERSION_NAME}+SamsungBlur" >> $GITHUB_OUTPUT
 
-          if gh release view "$TAG" >/dev/null 2>&1; then
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
             echo "exists=true" >> $GITHUB_OUTPUT
           else
             echo "exists=false" >> $GITHUB_OUTPUT
@@ -79,5 +79,6 @@ jobs:
         run: |
           APK_PATH="app/build/outputs/apk/standard/release/app-standard-release.apk"
           gh release create "${{ steps.version_check.outputs.tag }}" "$APK_PATH" \
+            --repo "${{ github.repository }}" \
             --title "Quick Search ${{ steps.version_check.outputs.version_name }}" \
             --notes "Automated rebase onto upstream with Samsung SemBlurInfo overlay blur and smooth fade-out."
