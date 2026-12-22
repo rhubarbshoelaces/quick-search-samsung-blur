@@ -1,0 +1,110 @@
+name: Auto Rebase & Build Release
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rebase-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check for new upstream release
+        id: upstream_check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          UPSTREAM_TAG=$(gh api repos/teja2495/quick-search/releases/latest --jq '.tag_name')
+          echo "upstream_tag=$UPSTREAM_TAG" >> $GITHUB_OUTPUT
+
+          # Convert Teja's tag (e.g. v5.6-122) to your fork's tag (e.g. v5.6+SamsungBlur-b122)
+          if [[ "$UPSTREAM_TAG" =~ ^v([^-]+)-([0-9]+)$ ]]; then
+            VER_NAME="${BASH_REMATCH[1]}"
+            VER_CODE="${BASH_REMATCH[2]}"
+            FORK_TAG="v${VER_NAME}+SamsungBlur-b${VER_CODE}"
+            echo "fork_tag=$FORK_TAG" >> $GITHUB_OUTPUT
+            echo "version_name=${VER_NAME}+SamsungBlur" >> $GITHUB_OUTPUT
+
+            if gh release view "$FORK_TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+              echo "Up to date with $UPSTREAM_TAG ($FORK_TAG already exists)."
+              echo "should_build=false" >> $GITHUB_OUTPUT
+              exit 0
+            fi
+          fi
+
+          echo "New upstream release detected: $UPSTREAM_TAG"
+          echo "should_build=true" >> $GITHUB_OUTPUT
+
+      - name: Checkout fork
+        if: steps.upstream_check.outputs.should_build == 'true'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Rebase onto upstream release tag
+        if: steps.upstream_check.outputs.should_build == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/teja2495/quick-search.git
+          git fetch upstream tag "${{ steps.upstream_check.outputs.upstream_tag }}"
+
+          git rebase "${{ steps.upstream_check.outputs.upstream_tag }}"
+          git push --force origin main
+
+      - name: Determine release tag
+        if: steps.upstream_check.outputs.should_build == 'true'
+        id: version_check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION_NAME=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts)
+          VERSION_CODE=$(grep -oP 'versionCode\s*=\s*\K\d+' app/build.gradle.kts)
+          TAG="v${VERSION_NAME}+SamsungBlur-b${VERSION_CODE}"
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
+          echo "version_name=${VERSION_NAME}+SamsungBlur" >> $GITHUB_OUTPUT
+
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            echo "exists=true" >> $GITHUB_OUTPUT
+          else
+            echo "exists=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Set up JDK 21
+        if: steps.upstream_check.outputs.should_build == 'true' && steps.version_check.outputs.exists == 'false'
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Gradle
+        if: steps.upstream_check.outputs.should_build == 'true' && steps.version_check.outputs.exists == 'false'
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Decode Keystore
+        if: steps.upstream_check.outputs.should_build == 'true' && steps.version_check.outputs.exists == 'false'
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > ${{ runner.temp }}/release.jks
+
+      - name: Build GooglePlay Release APK
+        if: steps.upstream_check.outputs.should_build == 'true' && steps.version_check.outputs.exists == 'false'
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew assembleGooglePlayRelease --no-daemon
+
+      - name: Publish GitHub Release
+        if: steps.upstream_check.outputs.should_build == 'true' && steps.version_check.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          APK_PATH="app/build/outputs/apk/googlePlay/release/app-googlePlay-release.apk"
+          gh release create "${{ steps.version_check.outputs.tag }}" "$APK_PATH" \
+            --repo "${{ github.repository }}" \
+            --title "Quick Search ${{ steps.version_check.outputs.version_name }}" \
+            --notes "Automated rebase onto upstream release ${{ steps.upstream_check.outputs.upstream_tag }} with Samsung SemBlurInfo overlay blur and smooth fade-out."
