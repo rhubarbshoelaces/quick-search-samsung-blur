@@ -21,6 +21,7 @@ internal class OverlayBehindBlur(private val activity: Activity) {
     val isActive: State<Boolean> get() = active
 
     private var requested = false
+    private var usingSamsungBlur = false
     private var listener: Consumer<Boolean>? = null
 
     /** Turns the blur on or off for this window; call again whenever the overlay's mode changes. */
@@ -35,7 +36,15 @@ internal class OverlayBehindBlur(private val activity: Activity) {
         } else {
             window.clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
         }
-        updateActive(activity.windowManager.isCrossWindowBlurEnabled)
+
+        val aospBlurEnabled = activity.windowManager.isCrossWindowBlurEnabled
+        usingSamsungBlur = if (!aospBlurEnabled) {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+            SamsungBehindBlur.apply(window.decorView, radiusPx, requested)
+        } else {
+            false
+        }
+        updateActive(aospBlurEnabled || usingSamsungBlur)
     }
 
     fun register() {
@@ -44,6 +53,7 @@ internal class OverlayBehindBlur(private val activity: Activity) {
     }
 
     fun unregister() {
+        SamsungBehindBlur.cancelAnimation()
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
         listener?.let { activity.windowManager.removeCrossWindowBlurEnabledListener(it) }
         listener = null
@@ -51,7 +61,7 @@ internal class OverlayBehindBlur(private val activity: Activity) {
 
     @RequiresApi(Build.VERSION_CODES.S)
     private fun registerListener() {
-        val newListener = Consumer<Boolean> { updateActive(it) }
+        val newListener = Consumer<Boolean> { if (!usingSamsungBlur) updateActive(it) }
         listener = newListener
         activity.windowManager.addCrossWindowBlurEnabledListener(activity.mainExecutor, newListener)
     }
