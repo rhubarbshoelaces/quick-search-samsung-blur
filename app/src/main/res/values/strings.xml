@@ -12,6 +12,8 @@
     <string name="quick_answer_error_no_key">Add an API key in settings (AI Provider) to fetch AI answers.</string>
     <string name="quick_answer_wikipedia_no_match">No Wikipedia article found for this search.</string>
     <string name="quick_answer_wikipedia_error">Couldn’t reach Wikipedia. Try again.</string>
+    <string name="quick_answer_search_with_ai_provider">Search with AI Provider</string>
+    <string name="quick_answer_search_with_wikipedia">Search with Wikipedia</string>
     <string name="settings_quick_answer_source_label">Source</string>
     <string name="settings_quick_answer_source_wikipedia_desc">Free, no API key needed</string>
     <string name="settings_quick_answer_source_ai_desc">Uses your API key</string>
@@ -1130,6 +1132,10 @@
     <string name="action_update">Update</string>
     <string name="update_card_ready_title">Update downloaded. Restart Quick Search to finish installing.</string>
     <string name="action_restart">Restart</string>
+    <string name="settings_github_updates_title">Check for updates</string>
+    <string name="settings_github_updates_desc">Show a card on Home when GitHub has a new version</string>
+    <string name="update_downloading">Downloading update…</string>
+    <string name="update_download_failed">Unable to download the update</string>
     <string name="release_notes_title">Quick Search v%1$s Release Notes</string>
     <string name="release_notes_title_no_version">Quick Search Release Notes</string>
     <string name="settings_backup_export_api_key_warning_message">Proceed at your own risk. Exported API keys are not encrypted and can be accessed by anyone who has access to your backup file.</string>

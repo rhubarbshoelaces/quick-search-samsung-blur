@@ -32,8 +32,14 @@ android {
         applicationId = "com.tk.quicksearch"
         minSdk = 24
         targetSdk = 37
-        versionCode = 121
+        versionCode = 122
         versionName = "5.6"
+        // Ringing reminders take over a locked or idle screen with ReminderAlertActivity. Google Play
+        // limits the full-screen intent permission to alarm and calling apps, so that build turns it off.
+        buildConfigField("boolean", "REMINDER_FULL_SCREEN_ALERT", "true")
+        // Tapping an APK result starts the system installer. Google Play restricts the install packages
+        // permission, so that build opens the APK's folder instead.
+        buildConfigField("boolean", "APK_INSTALL", "true")
         manifestPlaceholders["profileCaptureExported"] =
             providers.gradleProperty("profileCapture").orElse("false").get().toBoolean()
 
@@ -42,14 +48,26 @@ android {
 
     flavorDimensions += "distribution"
     productFlavors {
-        create("standard") {
+        // Google Play and GitHub releases are nearly the same app. Code they share with personal, such as
+        // Google Sans, lives in src/standard; put code for one of them only in src/googlePlay or src/github.
+        // Play in-app updates are in src/googlePlay and GitHub release updates in src/github; the Play
+        // review prompt is Google Play and GitHub only (src/playReview).
+        create("googlePlay") {
             dimension = "distribution"
             isDefault = true
+            // Ringing reminders are a notification and ringtone only; src/googlePlay drops the permission.
+            buildConfigField("boolean", "REMINDER_FULL_SCREEN_ALERT", "false")
+            // APK results open their folder; src/googlePlay drops the install permission.
+            buildConfigField("boolean", "APK_INSTALL", "false")
+        }
+        create("github") {
+            dimension = "distribution"
         }
         create("fdroid") {
             dimension = "distribution"
         }
-        // The author's own phone: standard, plus the Noted and PM integrations in src/personal. Never publish it.
+        // The author's own phone: the GitHub build, plus the Noted and PM integrations in src/personal.
+        // Never publish it.
         create("personal") {
             dimension = "distribution"
             buildConfigField("String", "PM_NAMESPACE", "\"$pmNamespace\"")
@@ -103,12 +121,23 @@ android {
         resValues = true
     }
     // Published flavors share no-op stand-ins for the integrations in src/personal.
-    listOf("standard", "fdroid").forEach { sourceSets.getByName(it).kotlin.directories.add("src/public/java") }
-    sourceSets.getByName("personal") {
-        kotlin.directories.add("src/standard/java")
-        res.srcDir("src/standard/res")
+    listOf("googlePlay", "github", "fdroid").forEach { sourceSets.getByName(it).kotlin.directories.add("src/public/java") }
+    // Every flavor except F-Droid shares src/standard, and the baseline profile generated for googlePlayRelease
+    // (see BaselineProfileGenerator).
+    listOf("googlePlay", "github", "personal").forEach { flavor ->
+        sourceSets.getByName(flavor) {
+            kotlin.directories.add("src/standard/java")
+            res.srcDir("src/standard/res")
+        }
     }
-    sourceSets.maybeCreate("personalRelease").baselineProfiles.srcDir("src/standardRelease/generated/baselineProfiles")
+    // Google Play updates through Play and GitHub through its releases; F-Droid and personal share a no-op.
+    listOf("fdroid", "personal").forEach { sourceSets.getByName(it).kotlin.directories.add("src/noInAppUpdates/java") }
+    // Google Play and GitHub ask for a Play review; F-Droid and personal share a no-op.
+    listOf("googlePlay", "github").forEach { sourceSets.getByName(it).kotlin.directories.add("src/playReview/java") }
+    listOf("fdroid", "personal").forEach { sourceSets.getByName(it).kotlin.directories.add("src/noReview/java") }
+    listOf("githubRelease", "personalRelease").forEach {
+        sourceSets.maybeCreate(it).baselineProfiles.srcDir("src/googlePlayRelease/generated/baselineProfiles")
+    }
     // Room's exported schemas, for migration tests.
     sourceSets.getByName("androidTest").assets.srcDir("$projectDir/schemas")
     compileOptions {
@@ -160,31 +189,6 @@ baselineProfile {
     }
 }
 
-// AGP 9 removed the legacy variant API that renamed APK outputs in place. Keep the
-// existing release artifact name as a compatibility copy for release automation.
-androidComponents {
-    onVariants(selector().withBuildType("release")) { variant ->
-        if (variant.name == "standardRelease") {
-            val apkDirectory = variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.APK)
-            val sourceApk = apkDirectory.map { it.file("app-standard-release.apk") }
-            val compatibilityApk =
-                layout.buildDirectory.file("outputs/apk/standard/release/app-release.apk")
-            val copyStandardReleaseApk = tasks.register("copyStandardReleaseApk") {
-                inputs.file(sourceApk).withPropertyName("sourceApk")
-                outputs.file(compatibilityApk)
-
-                doLast {
-                    sourceApk.get().asFile.copyTo(compatibilityApk.get().asFile, overwrite = true)
-                }
-            }
-
-            tasks.matching { it.name == "assembleStandardRelease" }.configureEach {
-                finalizedBy(copyStandardReleaseApk)
-            }
-        }
-    }
-}
-
 dependencies {
     baselineProfile(project(":benchmark"))
 
@@ -205,10 +209,10 @@ dependencies {
     implementation(libs.androidx.profileinstaller)
     implementation(libs.material.color.utilities)
     implementation(libs.okhttp)
-    "standardImplementation"(libs.play.review.ktx)
-    "standardImplementation"(libs.play.app.update)
-    "personalImplementation"(libs.play.review.ktx)
-    "personalImplementation"(libs.play.app.update)
+    listOf("googlePlay", "github").forEach { flavor ->
+        "${flavor}Implementation"(libs.play.review.ktx)
+    }
+    "googlePlayImplementation"(libs.play.app.update)
     implementation(libs.libphonenumber)
     implementation(libs.reorderable)
     implementation(libs.androidx.browser)

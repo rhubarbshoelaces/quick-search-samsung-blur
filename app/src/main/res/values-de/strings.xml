@@ -10,6 +10,8 @@
     <string name="quick_answer_error_no_key">Füge einen API-Schlüssel in den Einstellungen (AI-Anbieter) hinzu, um AI-Antworten zu erhalten.</string>
     <string name="quick_answer_wikipedia_no_match">Kein Wikipedia-Artikel für diese Suche gefunden.</string>
     <string name="quick_answer_wikipedia_error">Wikipedia ist nicht erreichbar. Bitte versuche es erneut.</string>
+    <string name="quick_answer_search_with_ai_provider">Mit AI-Anbieter suchen</string>
+    <string name="quick_answer_search_with_wikipedia">Mit Wikipedia suchen</string>
     <string name="settings_quick_answer_source_label">Quelle</string>
     <string name="settings_quick_answer_source_wikipedia_desc">Kostenlos, kein API-Schlüssel nötig</string>
     <string name="settings_quick_answer_source_ai_desc">Verwendet deinen API-Schlüssel</string>
@@ -1101,6 +1103,10 @@
     <string name="action_update">Aktualisieren</string>
     <string name="update_card_ready_title">Update heruntergeladen. Starte Quick Search neu, um die Installation abzuschließen.</string>
     <string name="action_restart">Neu starten</string>
+    <string name="settings_github_updates_title">Nach Updates suchen</string>
+    <string name="settings_github_updates_desc">Eine Karte auf der Startseite anzeigen, wenn es auf GitHub eine neue Version gibt</string>
+    <string name="update_downloading">Update wird heruntergeladen…</string>
+    <string name="update_download_failed">Update konnte nicht heruntergeladen werden</string>
     <string name="release_notes_title">Quick Search v%1$s – Versionshinweise</string>
     <string name="release_notes_title_no_version">Quick Search – Versionshinweise</string>
     <string name="settings_backup_export_api_key_warning_message">Fortfahren auf eigene Gefahr. Die exportierten API-Schlüssel sind nicht verschlüsselt und können von jedem eingesehen werden, der Zugriff auf die Sicherungsdatei hat.</string>

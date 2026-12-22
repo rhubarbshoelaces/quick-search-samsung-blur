@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Google Play limits this to alarm and calling apps; ringing reminders here are a notification
+         and ringtone only (BuildConfig.REMINDER_FULL_SCREEN_ALERT). -->
+    <uses-permission
+        android:name="android.permission.USE_FULL_SCREEN_INTENT"
+        tools:node="remove" />
+    <!-- Google Play limits this to alarm and calendar apps; users allow exact alarms in Settings here
+         (SCHEDULE_EXACT_ALARM). -->
+    <uses-permission
+        android:name="android.permission.USE_EXACT_ALARM"
+        tools:node="remove" />
+    <!-- Google Play limits this to apps whose core purpose is installing packages; APK results open
+         their folder here (BuildConfig.APK_INSTALL). -->
+    <uses-permission
+        android:name="android.permission.REQUEST_INSTALL_PACKAGES"
+        tools:node="remove" />
+</manifest>

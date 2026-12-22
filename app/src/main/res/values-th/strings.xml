@@ -8,6 +8,8 @@
     <string name="quick_answer_error_no_key">เพิ่มคีย์ API ในการตั้งค่า (ผู้ให้บริการ AI) เพื่อรับคำตอบจาก AI</string>
     <string name="quick_answer_wikipedia_no_match">ไม่พบบทความ Wikipedia สำหรับการค้นหานี้</string>
     <string name="quick_answer_wikipedia_error">ไม่สามารถเชื่อมต่อ Wikipedia ได้ โปรดลองอีกครั้ง</string>
+    <string name="quick_answer_search_with_ai_provider">ค้นหาด้วยผู้ให้บริการ AI</string>
+    <string name="quick_answer_search_with_wikipedia">ค้นหาด้วย Wikipedia</string>
     <string name="settings_quick_answer_source_label">แหล่งที่มา</string>
     <string name="settings_quick_answer_source_wikipedia_desc">ฟรี ไม่ต้องใช้คีย์ API</string>
     <string name="settings_quick_answer_source_ai_desc">ใช้คีย์ API ของคุณ</string>
@@ -1027,6 +1029,10 @@
     <string name="action_update">อัปเดต</string>
     <string name="update_card_ready_title">ดาวน์โหลดอัปเดตแล้ว รีสตาร์ท Quick Search เพื่อติดตั้งให้เสร็จสิ้น</string>
     <string name="action_restart">รีสตาร์ท</string>
+    <string name="settings_github_updates_title">ตรวจหาอัปเดต</string>
+    <string name="settings_github_updates_desc">แสดงการ์ดบนหน้าแรกเมื่อมีเวอร์ชันใหม่ใน GitHub</string>
+    <string name="update_downloading">กำลังดาวน์โหลดอัปเดต…</string>
+    <string name="update_download_failed">ดาวน์โหลดอัปเดตไม่ได้</string>
     <string name="release_notes_title">บันทึกประจำรุ่น Quick Search v%1$s</string>
     <string name="release_notes_title_no_version">บันทึกประจำรุ่น Quick Search</string>
     <string name="settings_backup_export_api_key_warning_message">ดำเนินการโดยยอมรับความเสี่ยงเอง คีย์ API ที่ส่งออกจะไม่ได้เข้ารหัส และทุกคนที่เข้าถึงไฟล์สำรองข้อมูลของคุณได้จะเห็นคีย์เหล่านี้</string>

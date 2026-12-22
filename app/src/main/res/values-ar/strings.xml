@@ -10,6 +10,8 @@
     <string name="quick_answer_error_no_key">يرجى إضافة مفتاح API في الإعدادات (مزود AI) للحصول على إجابات AI.</string>
     <string name="quick_answer_wikipedia_no_match">لم يتم العثور على مقالة في Wikipedia لهذا البحث.</string>
     <string name="quick_answer_wikipedia_error">تعذر الوصول إلى Wikipedia. يرجى المحاولة مرة أخرى.</string>
+    <string name="quick_answer_search_with_ai_provider">البحث باستخدام مزود AI</string>
+    <string name="quick_answer_search_with_wikipedia">البحث باستخدام Wikipedia</string>
     <string name="settings_quick_answer_source_label">المصدر</string>
     <string name="settings_quick_answer_source_wikipedia_desc">مجاني، لا يحتاج إلى مفتاح API</string>
     <string name="settings_quick_answer_source_ai_desc">يستخدم مفتاح API الخاص بك</string>
@@ -1161,6 +1163,10 @@
     <string name="action_update">تحديث</string>
     <string name="update_card_ready_title">تم تنزيل التحديث. أعد تشغيل Quick Search لإكمال التثبيت.</string>
     <string name="action_restart">إعادة التشغيل</string>
+    <string name="settings_github_updates_title">التحقق من التحديثات</string>
+    <string name="settings_github_updates_desc">عرض بطاقة على الشاشة الرئيسية عند توفر إصدار جديد على GitHub</string>
+    <string name="update_downloading">جارٍ تنزيل التحديث…</string>
+    <string name="update_download_failed">تعذر تنزيل التحديث</string>
     <string name="release_notes_title">ملاحظات إصدار Quick Search v%1$s</string>
     <string name="release_notes_title_no_version">ملاحظات إصدار Quick Search</string>
     <string name="settings_backup_export_api_key_warning_message">المضي قدماً على مسؤوليتك الخاصة. مفاتيح API المصدرة لن تكون مشفرة ويمكن لأي شخص لديه وصول لملف النسخ الاحتياطي رؤيتها.</string>
