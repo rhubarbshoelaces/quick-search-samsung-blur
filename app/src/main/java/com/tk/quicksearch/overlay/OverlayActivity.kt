@@ -178,7 +178,25 @@ class OverlayActivity : FragmentActivity() {
         data.add(quickSearchKeyboardShortcuts(this, includeOpenSettings = false))
     }
 
+    private var isClosingWithBlur = false
+
     override fun finish() {
+        if (!isClosingWithBlur && behindBlur.isActive.value) {
+            isClosingWithBlur = true
+            behindBlur.setRequested(false)
+            val imm = getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+            imm?.hideSoftInputFromWindow(window.decorView.windowToken, 0)
+            window.decorView.animate()
+                .alpha(0f)
+                .setDuration(500L)
+                .withEndAction {
+                    super.finish()
+                    @Suppress("DEPRECATION")
+                    overridePendingTransition(0, 0)
+                }
+                .start()
+            return
+        }
         super.finish()
         @Suppress("DEPRECATION")
         overridePendingTransition(0, 0)

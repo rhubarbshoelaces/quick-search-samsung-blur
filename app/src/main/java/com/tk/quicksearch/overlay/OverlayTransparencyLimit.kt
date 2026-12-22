@@ -27,7 +27,9 @@ private const val TRANSPARENCY_STEP = 0.05f
  */
 @Composable
 internal fun rememberMaxOverlayTransparency(): Float =
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && rememberCrossWindowBlurEnabled()) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+        (rememberCrossWindowBlurEnabled() || SamsungBehindBlur.isSupported())
+    ) {
         1f
     } else {
         MAX_TRANSPARENCY_WITHOUT_BLUR
