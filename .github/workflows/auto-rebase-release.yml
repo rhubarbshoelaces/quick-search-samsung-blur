@@ -63,21 +63,21 @@ jobs:
         if: steps.version_check.outputs.exists == 'false'
         run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > ${{ runner.temp }}/release.jks
 
-      - name: Build Standard Release APK
+      - name: Build GooglePlay Release APK
         if: steps.version_check.outputs.exists == 'false'
         env:
           KEYSTORE_FILE: ${{ runner.temp }}/release.jks
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew assembleStandardRelease --no-daemon
+        run: ./gradlew assembleGooglePlayRelease --no-daemon
 
       - name: Publish GitHub Release
         if: steps.version_check.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          APK_PATH="app/build/outputs/apk/standard/release/app-standard-release.apk"
+          APK_PATH="app/build/outputs/apk/googlePlay/release/app-googlePlay-release.apk"
           gh release create "${{ steps.version_check.outputs.tag }}" "$APK_PATH" \
             --repo "${{ github.repository }}" \
             --title "Quick Search ${{ steps.version_check.outputs.version_name }}" \
