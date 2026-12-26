@@ -53,7 +53,12 @@ jobs:
           git remote add upstream https://github.com/teja2495/quick-search.git
           git fetch upstream tag "${{ steps.upstream_check.outputs.upstream_tag }}"
 
-          git rebase "${{ steps.upstream_check.outputs.upstream_tag }}"
+          if ! git rebase "${{ steps.upstream_check.outputs.upstream_tag }}"; then
+            # Always take upstream's version of Teja's own files if they conflict
+            git checkout --ours -- app/src/main/assets/FEATURES.md
+            git add app/src/main/assets/FEATURES.md
+            GIT_EDITOR=true git rebase --continue
+          fi
           git push --force origin main
 
       - name: Determine release tag
